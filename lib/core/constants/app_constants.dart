@@ -7,10 +7,10 @@ class AppConstants {
 
   static const List<String> categories = [
     'All',
-    'Home',
-    'Plumbing',
+    'Mobile',
+    'Laptop',
     'Electrical',
-    'Appliances',
-    'Electronics',
+    'Plumbing',
+    'Vehicle',
   ];
 }

@@ -14,14 +14,16 @@ class RepairCard extends StatelessWidget {
 
   IconData _categoryIcon(String category) {
     switch (category) {
-      case 'Plumbing':
-        return Icons.plumbing_rounded;
+      case 'Mobile':
+        return Icons.smartphone_rounded;
+      case 'Laptop':
+        return Icons.laptop_mac_rounded;
       case 'Electrical':
         return Icons.bolt_rounded;
-      case 'Appliances':
-        return Icons.kitchen_rounded;
-      case 'Electronics':
-        return Icons.devices_rounded;
+      case 'Plumbing':
+        return Icons.plumbing_rounded;
+      case 'Vehicle':
+        return Icons.directions_car_rounded;
       default:
         return Icons.home_repair_service_rounded;
     }
