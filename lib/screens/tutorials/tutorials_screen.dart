@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../services/learning_tracker_service.dart';
 
 class _TutorialModule {
   final String id;
@@ -29,7 +30,15 @@ class TutorialsScreen extends StatefulWidget {
 }
 
 class _TutorialsScreenState extends State<TutorialsScreen> {
-  final Set<String> _completedIds = {};
+  static const String _currentUserId = 'current-user';
+  final LearningTrackerService _tracker = LearningTrackerService.instance;
+  late Set<String> _completedIds;
+
+  @override
+  void initState() {
+    super.initState();
+    _completedIds = _tracker.getCompletedTopics(_currentUserId);
+  }
 
   static const List<_TutorialModule> _modules = [
     _TutorialModule(
@@ -168,14 +177,17 @@ class _TutorialsScreenState extends State<TutorialsScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () {
+                  onPressed: () async {
+                    await _tracker.toggleTopic(
+                      userId: _currentUserId,
+                      topicId: module.id,
+                    );
+                    if (!mounted) return;
                     setState(() {
-                      if (isDone) {
-                        _completedIds.remove(module.id);
-                      } else {
-                        _completedIds.add(module.id);
-                      }
+                      _completedIds =
+                          _tracker.getCompletedTopics(_currentUserId);
                     });
+                    if (!context.mounted) return;
                     Navigator.pop(context);
                   },
                   icon: Icon(
@@ -228,7 +240,7 @@ class _TutorialsScreenState extends State<TutorialsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_completedIds.length} of ${_modules.length} tutorials completed',
+                  '${_completedIds.length} of ${_modules.length} tutorials completed • ${_tracker.getActiveLearnerCount()} active learner${_tracker.getActiveLearnerCount() == 1 ? '' : 's'}',
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 13,
