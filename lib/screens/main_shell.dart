@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/constants/app_constants.dart';
 import '../data/mock/sample_repairs.dart';
 import '../models/repair_models.dart';
+import '../services/repair_service.dart';
 import 'guides/guides_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/profile_screen.dart';
@@ -17,11 +18,20 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   late List<RepairTask> _tasks;
+  List<RepairRecommendation> _recommendations = SampleRepairs.recommendations;
+  final RepairService _repairService = RepairService();
 
   @override
   void initState() {
     super.initState();
     _tasks = SampleRepairs.initialTasks();
+    _loadRecommendations();
+  }
+
+  Future<void> _loadRecommendations() async {
+    final items = await _repairService.fetchRecommendations();
+    if (!mounted) return;
+    setState(() => _recommendations = items);
   }
 
   void _toggleTask(String id) {
@@ -123,13 +133,13 @@ class _MainShellState extends State<MainShell> {
 
     final screens = [
       HomeScreen(
-        recommendations: SampleRepairs.recommendations,
+        recommendations: _recommendations,
         completedCount: completedCount,
         totalTasks: _tasks.length,
         onSelectRecommendation: _showRecommendationSheet,
       ),
       GuidesScreen(
-        recommendations: SampleRepairs.recommendations,
+        recommendations: _recommendations,
         onSelectRecommendation: _showRecommendationSheet,
       ),
       TrackerScreen(
