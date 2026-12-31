@@ -51,6 +51,22 @@ class RepairService {
     });
   }
 
+  Future<void> submitRecommendation(RepairRecommendation recommendation) async {
+    try {
+      await _db.collection('repair_recommendations').add({
+        'title': recommendation.title,
+        'category': recommendation.category,
+        'summary': recommendation.summary,
+        'difficulty': recommendation.difficulty.name,
+        'estimatedMinutes': recommendation.estimatedMinutes,
+        'steps': recommendation.steps,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      // Allow local state update even if Firebase is not configured yet.
+    }
+  }
+
   RepairDifficulty _parseDifficulty(String? value) {
     switch (value?.toLowerCase()) {
       case 'moderate':

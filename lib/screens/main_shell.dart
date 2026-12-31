@@ -4,6 +4,7 @@ import '../data/mock/sample_repairs.dart';
 import '../models/repair_models.dart';
 import '../services/repair_service.dart';
 import 'guides/guides_screen.dart';
+import 'guides/submit_recommendation_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/profile_screen.dart';
 import 'tracker/tracker_screen.dart';
@@ -32,6 +33,24 @@ class _MainShellState extends State<MainShell> {
     final items = await _repairService.fetchRecommendations();
     if (!mounted) return;
     setState(() => _recommendations = items);
+  }
+
+  Future<void> _openSubmitRecommendation() async {
+    final created = await Navigator.of(context).push<RepairRecommendation>(
+      MaterialPageRoute<RepairRecommendation>(
+        builder: (_) => const SubmitRecommendationScreen(),
+      ),
+    );
+    if (created == null) return;
+
+    await _repairService.submitRecommendation(created);
+    if (!mounted) return;
+    setState(() {
+      _recommendations = [created, ..._recommendations];
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Repair recommendation submitted!')),
+    );
   }
 
   void _toggleTask(String id) {
@@ -178,6 +197,13 @@ class _MainShellState extends State<MainShell> {
         ),
       ),
       body: screens[_currentIndex],
+      floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
+          ? FloatingActionButton.extended(
+              onPressed: _openSubmitRecommendation,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add Guide'),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: (index) {
