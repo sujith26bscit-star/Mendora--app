@@ -4,6 +4,7 @@ import '../data/mock/sample_repairs.dart';
 import '../models/repair_models.dart';
 import '../services/repair_service.dart';
 import 'favorites/favorites_screen.dart';
+import 'guides/comments_sheet.dart';
 import 'guides/guides_screen.dart';
 import 'guides/submit_recommendation_screen.dart';
 import 'home/home_screen.dart';
@@ -21,6 +22,7 @@ class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   late List<RepairTask> _tasks;
   final Set<String> _favoriteIds = {};
+  final Map<String, List<RepairComment>> _commentsByRecId = {};
   List<RepairRecommendation> _recommendations = SampleRepairs.recommendations;
   final RepairService _repairService = RepairService();
 
@@ -135,21 +137,54 @@ class _MainShellState extends State<MainShell> {
                     ),
                   ),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    _addTask(rec.title, rec.category);
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Added to your repair tracker.'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.add_task),
-                  label: const Text('Track This Repair'),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () {
+                        _addTask(rec.title, rec.category);
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Added to your repair tracker.'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.add_task),
+                      label: const Text('Track Repair'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        showDragHandle: true,
+                        builder: (_) => CommentsSheet(
+                          recommendationTitle: rec.title,
+                          initialComments: _commentsByRecId[rec.id] ??
+                              [
+                                RepairComment(
+                                  id: 'seed-1',
+                                  author: 'Karthik',
+                                  text: 'Worked smoothly for me — took about ${rec.estimatedMinutes} min.',
+                                  likes: 3,
+                                  createdAt: DateTime.now(),
+                                ),
+                              ],
+                          onCommentsChanged: (updated) {
+                            setState(() {
+                              _commentsByRecId[rec.id] = updated;
+                            });
+                          },
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.comment_outlined, size: 18),
+                    label: Text('${(_commentsByRecId[rec.id]?.length ?? 1)}'),
+                  ),
+                ],
               ),
             ],
           ),

@@ -66,3 +66,53 @@ class RepairTask {
     );
   }
 }
+
+class RepairReply {
+  final String id;
+  final String author;
+  final String text;
+  final DateTime createdAt;
+
+  const RepairReply({
+    required this.id,
+    required this.author,
+    required this.text,
+    required this.createdAt,
+  });
+}
+
+class RepairComment {
+  final String id;
+  final String author;
+  final String text;
+  final int likes;
+  final bool isLiked;
+  final List<RepairReply> replies;
+  final DateTime createdAt;
+
+  const RepairComment({
+    required this.id,
+    required this.author,
+    required this.text,
+    this.likes = 0,
+    this.isLiked = false,
+    this.replies = const [],
+    required this.createdAt,
+  });
+
+  RepairComment copyWith({
+    int? likes,
+    bool? isLiked,
+    List<RepairReply>? replies,
+  }) {
+    return RepairComment(
+      id: id,
+      author: author,
+      text: text,
+      likes: likes ?? this.likes,
+      isLiked: isLiked ?? this.isLiked,
+      replies: replies ?? this.replies,
+      createdAt: createdAt,
+    );
+  }
+}
