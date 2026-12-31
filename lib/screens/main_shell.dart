@@ -8,6 +8,7 @@ import 'guides/comments_sheet.dart';
 import 'guides/guides_screen.dart';
 import 'guides/submit_recommendation_screen.dart';
 import 'home/home_screen.dart';
+import 'notifications/notifications_screen.dart';
 import 'profile/profile_screen.dart';
 import 'tracker/tracker_screen.dart';
 import 'tutorials/tutorials_screen.dart';
@@ -291,6 +292,17 @@ class _MainShellState extends State<MainShell> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Repair Tutorials',
             icon: const Icon(Icons.school_outlined),
