@@ -10,6 +10,7 @@ import 'guides/submit_recommendation_screen.dart';
 import 'home/home_screen.dart';
 import 'profile/profile_screen.dart';
 import 'tracker/tracker_screen.dart';
+import 'tutorials/tutorials_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -289,6 +290,19 @@ class _MainShellState extends State<MainShell> {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Repair Tutorials',
+            icon: const Icon(Icons.school_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TutorialsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: screens[_currentIndex],
       floatingActionButton: (_currentIndex == 0 || _currentIndex == 1)
