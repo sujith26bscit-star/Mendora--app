@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/repair_models.dart';
 import '../../widgets/repair_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final List<RepairRecommendation> recommendations;
   final int completedCount;
   final int totalTasks;
@@ -18,14 +19,65 @@ class HomeScreen extends StatelessWidget {
   });
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _selectedCategory = 'All';
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Plumbing':
+        return Icons.plumbing_rounded;
+      case 'Electrical':
+        return Icons.bolt_rounded;
+      case 'Appliances':
+        return Icons.kitchen_rounded;
+      case 'Electronics':
+        return Icons.devices_rounded;
+      case 'Home':
+        return Icons.home_repair_service_rounded;
+      default:
+        return Icons.grid_view_rounded;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progress = totalTasks == 0 ? 0.0 : completedCount / totalTasks;
-    final pendingCount = (totalTasks - completedCount).clamp(0, totalTasks);
+    final progress = widget.totalTasks == 0
+        ? 0.0
+        : widget.completedCount / widget.totalTasks;
+    final pendingCount =
+        (widget.totalTasks - widget.completedCount).clamp(0, widget.totalTasks);
+
+    final filteredRecommendations = _selectedCategory == 'All'
+        ? widget.recommendations
+        : widget.recommendations
+            .where((rec) => rec.category == _selectedCategory)
+            .toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const Text(
+          'Welcome back 👋',
+          style: TextStyle(
+            color: AppTheme.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'What are we fixing today?',
+          style: theme.textTheme.headlineSmall?.copyWith(
+            color: AppTheme.textPrimary,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 16),
         Container(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
@@ -46,17 +98,41 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Your Repair Progress',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Your Repair Progress',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${(progress * 100).round()}%',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               Text(
-                '$completedCount of $totalTasks tasks completed',
+                '${widget.completedCount} of ${widget.totalTasks} tasks completed',
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.88),
                   fontSize: 13,
@@ -82,7 +158,7 @@ class HomeScreen extends StatelessWidget {
               child: _StatTile(
                 icon: Icons.check_circle_outline_rounded,
                 label: 'Completed',
-                value: '$completedCount',
+                value: '${widget.completedCount}',
               ),
             ),
             const SizedBox(width: 12),
@@ -96,20 +172,120 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
+        Row(
+          children: [
+            Text(
+              'Categories',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+              ),
+            ),
+            const Spacer(),
+            if (_selectedCategory != 'All')
+              TextButton(
+                onPressed: () => setState(() => _selectedCategory = 'All'),
+                child: const Text('Show All'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 92,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: AppConstants.categories.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final category = AppConstants.categories[index];
+              final isSelected = category == _selectedCategory;
+              return InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => setState(() => _selectedCategory = category),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 82,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppTheme.primaryBlue
+                        : AppTheme.surfaceWhite,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppTheme.primaryBlue
+                          : AppTheme.borderLight,
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Colors.white24
+                              : AppTheme.softBlue,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          _categoryIcon(category),
+                          size: 20,
+                          color: isSelected
+                              ? Colors.white
+                              : AppTheme.primaryBlue,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: isSelected
+                              ? Colors.white
+                              : AppTheme.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 22),
         Text(
-          'Recommended Repairs',
+          _selectedCategory == 'All'
+              ? 'Recommended Repairs'
+              : '$_selectedCategory Recommendations',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
             letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 12),
-        ...recommendations.take(3).map(
-              (rec) => RepairCard(
-                recommendation: rec,
-                onTap: () => onSelectRecommendation(rec),
+        if (filteredRecommendations.isEmpty)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(
+                child: Text('No recommendations for this category yet.'),
               ),
             ),
+          )
+        else
+          ...filteredRecommendations.map(
+            (rec) => RepairCard(
+              recommendation: rec,
+              onTap: () => widget.onSelectRecommendation(rec),
+            ),
+          ),
       ],
     );
   }
