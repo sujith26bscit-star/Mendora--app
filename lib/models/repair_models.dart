@@ -10,6 +10,8 @@ class RepairRecommendation {
   final List<String> steps;
   final String city;
   final double distanceKm;
+  final double rating;
+  final int ratingCount;
 
   const RepairRecommendation({
     required this.id,
@@ -21,6 +23,8 @@ class RepairRecommendation {
     required this.steps,
     this.city = 'Nearby',
     this.distanceKm = 2.0,
+    this.rating = 4.6,
+    this.ratingCount = 12,
   });
 
   String get difficultyLabel {

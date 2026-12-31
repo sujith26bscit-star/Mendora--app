@@ -23,6 +23,7 @@ class _MainShellState extends State<MainShell> {
   late List<RepairTask> _tasks;
   final Set<String> _favoriteIds = {};
   final Map<String, List<RepairComment>> _commentsByRecId = {};
+  final Map<String, int> _userRatingsByRecId = {};
   List<RepairRecommendation> _recommendations = SampleRepairs.recommendations;
   final RepairService _repairService = RepairService();
 
@@ -117,8 +118,47 @@ class _MainShellState extends State<MainShell> {
               ),
               const SizedBox(height: 6),
               Text(
-                '${rec.category} • ${rec.difficultyLabel} • ${rec.estimatedMinutes} min',
+                '${rec.category} • ${rec.difficultyLabel} • ${rec.estimatedMinutes} min • ★ ${rec.rating.toStringAsFixed(1)} (${rec.ratingCount})',
                 style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              StatefulBuilder(
+                builder: (context, setSheetState) {
+                  final currentRating = _userRatingsByRecId[rec.id] ?? 0;
+                  return Row(
+                    children: [
+                      const Text(
+                        'Rate this guide:',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      ...List.generate(5, (index) {
+                        final starValue = index + 1;
+                        return InkWell(
+                          onTap: () {
+                            setState(() {
+                              _userRatingsByRecId[rec.id] = starValue;
+                            });
+                            setSheetState(() {});
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Icon(
+                              starValue <= currentRating
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                              size: 22,
+                              color: const Color(0xFFF59E0B),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 16),
               ...rec.steps.asMap().entries.map(

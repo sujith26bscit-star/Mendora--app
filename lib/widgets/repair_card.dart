@@ -150,6 +150,23 @@ class RepairCard extends StatelessWidget {
                           '  •  ',
                           style: TextStyle(color: AppTheme.textSecondary),
                         ),
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 14,
+                          color: Color(0xFFF59E0B),
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          recommendation.rating.toStringAsFixed(1),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppTheme.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Text(
+                          '  •  ',
+                          style: TextStyle(color: AppTheme.textSecondary),
+                        ),
                         Text(
                           '${recommendation.steps.length} steps',
                           style: theme.textTheme.labelSmall?.copyWith(
