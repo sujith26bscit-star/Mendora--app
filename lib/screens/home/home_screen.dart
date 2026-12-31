@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/mock/sample_repairs.dart';
 import '../../models/repair_models.dart';
 import '../../widgets/repair_card.dart';
 
@@ -24,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String _selectedCategory = 'All';
+  String _selectedLocation = 'All Locations';
 
   IconData _categoryIcon(String category) {
     switch (category) {
@@ -51,11 +53,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final pendingCount =
         (widget.totalTasks - widget.completedCount).clamp(0, widget.totalTasks);
 
-    final filteredRecommendations = _selectedCategory == 'All'
-        ? widget.recommendations
-        : widget.recommendations
-            .where((rec) => rec.category == _selectedCategory)
-            .toList();
+    final filteredRecommendations = widget.recommendations.where((rec) {
+      final matchesCategory =
+          _selectedCategory == 'All' || rec.category == _selectedCategory;
+      final matchesLocation = _selectedLocation == 'All Locations' ||
+          rec.city.toLowerCase() == _selectedLocation.toLowerCase();
+      return matchesCategory && matchesLocation;
+    }).toList()
+      ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -75,6 +80,53 @@ class _HomeScreenState extends State<HomeScreen> {
             color: AppTheme.textPrimary,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppTheme.surfaceWhite,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppTheme.borderLight),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.location_on_rounded,
+                color: AppTheme.primaryBlue,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: _selectedLocation,
+                    isExpanded: true,
+                    items: SampleRepairs.locations
+                        .map(
+                          (city) => DropdownMenuItem(
+                            value: city,
+                            child: Text(
+                              city,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _selectedLocation = value);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 16),

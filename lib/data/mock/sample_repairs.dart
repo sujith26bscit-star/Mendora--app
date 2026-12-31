@@ -3,14 +3,25 @@ import '../../models/repair_models.dart';
 class SampleRepairs {
   SampleRepairs._();
 
+  static const List<String> locations = [
+    'All Locations',
+    'Coimbatore',
+    'Chennai',
+    'Bengaluru',
+    'Kochi',
+  ];
+
   static const List<RepairRecommendation> recommendations = [
     RepairRecommendation(
       id: 'rec-mobile-1',
       title: 'Fix Fast Battery Drain on Phone',
       category: 'Mobile',
-      summary: 'Optimize background apps, screen brightness, and battery health settings.',
+      summary:
+          'Optimize background apps, screen brightness, and battery health settings.',
       difficulty: RepairDifficulty.easy,
       estimatedMinutes: 15,
+      city: 'Coimbatore',
+      distanceKm: 1.4,
       steps: [
         'Open Settings and inspect Battery Usage by app.',
         'Restrict background activity for high-drain apps.',
@@ -26,6 +37,8 @@ class SampleRepairs {
       summary: 'Reduce overheating and fan noise with a clean replacement.',
       difficulty: RepairDifficulty.advanced,
       estimatedMinutes: 60,
+      city: 'Bengaluru',
+      distanceKm: 2.8,
       steps: [
         'Power off the laptop, unplug it, and ground yourself.',
         'Remove the bottom panel screws carefully.',
@@ -41,6 +54,8 @@ class SampleRepairs {
       summary: 'Safely restore power when a room loses electricity.',
       difficulty: RepairDifficulty.easy,
       estimatedMinutes: 10,
+      city: 'Coimbatore',
+      distanceKm: 3.1,
       steps: [
         'Unplug high-draw appliances on the affected circuit.',
         'Locate the breaker panel and find the tripped switch.',
@@ -55,6 +70,8 @@ class SampleRepairs {
       summary: 'Replace a worn-out washer or O-ring to stop steady dripping.',
       difficulty: RepairDifficulty.easy,
       estimatedMinutes: 30,
+      city: 'Chennai',
+      distanceKm: 1.9,
       steps: [
         'Turn off the water supply valve under the sink.',
         'Plug the drain so small parts cannot fall in.',
@@ -67,9 +84,12 @@ class SampleRepairs {
       id: 'rec-vehicle-1',
       title: 'Check and Inflate Car Tires',
       category: 'Vehicle',
-      summary: 'Maintain safe tire pressure for better grip and fuel efficiency.',
+      summary:
+          'Maintain safe tire pressure for better grip and fuel efficiency.',
       difficulty: RepairDifficulty.easy,
       estimatedMinutes: 20,
+      city: 'Kochi',
+      distanceKm: 2.2,
       steps: [
         'Check the recommended PSI on the driver door jamb sticker.',
         'Unscrew the valve cap on each tire.',

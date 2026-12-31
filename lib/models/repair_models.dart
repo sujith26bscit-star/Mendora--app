@@ -8,6 +8,8 @@ class RepairRecommendation {
   final RepairDifficulty difficulty;
   final int estimatedMinutes;
   final List<String> steps;
+  final String city;
+  final double distanceKm;
 
   const RepairRecommendation({
     required this.id,
@@ -17,6 +19,8 @@ class RepairRecommendation {
     required this.difficulty,
     required this.estimatedMinutes,
     required this.steps,
+    this.city = 'Nearby',
+    this.distanceKm = 2.0,
   });
 
   String get difficultyLabel {
