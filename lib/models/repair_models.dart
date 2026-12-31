@@ -1,0 +1,64 @@
+enum RepairDifficulty { easy, moderate, advanced }
+
+class RepairRecommendation {
+  final String id;
+  final String title;
+  final String category;
+  final String summary;
+  final RepairDifficulty difficulty;
+  final int estimatedMinutes;
+  final List<String> steps;
+
+  const RepairRecommendation({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.summary,
+    required this.difficulty,
+    required this.estimatedMinutes,
+    required this.steps,
+  });
+
+  String get difficultyLabel {
+    switch (difficulty) {
+      case RepairDifficulty.easy:
+        return 'Easy';
+      case RepairDifficulty.moderate:
+        return 'Moderate';
+      case RepairDifficulty.advanced:
+        return 'Advanced';
+    }
+  }
+}
+
+class RepairTask {
+  final String id;
+  final String title;
+  final String category;
+  final bool isCompleted;
+  final DateTime createdAt;
+
+  const RepairTask({
+    required this.id,
+    required this.title,
+    required this.category,
+    this.isCompleted = false,
+    required this.createdAt,
+  });
+
+  RepairTask copyWith({
+    String? id,
+    String? title,
+    String? category,
+    bool? isCompleted,
+    DateTime? createdAt,
+  }) {
+    return RepairTask(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      isCompleted: isCompleted ?? this.isCompleted,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}

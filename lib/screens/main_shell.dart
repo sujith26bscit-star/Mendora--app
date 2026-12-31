@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import '../core/constants/app_constants.dart';
+import '../data/mock/sample_repairs.dart';
+import '../models/repair_models.dart';
+import 'guides/guides_screen.dart';
+import 'home/home_screen.dart';
+import 'tracker/tracker_screen.dart';
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0;
+  late List<RepairTask> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _tasks = SampleRepairs.initialTasks();
+  }
+
+  void _toggleTask(String id) {
+    setState(() {
+      _tasks = _tasks
+          .map((task) => task.id == id
+              ? task.copyWith(isCompleted: !task.isCompleted)
+              : task)
+          .toList();
+    });
+  }
+
+  void _deleteTask(String id) {
+    setState(() {
+      _tasks = _tasks.where((task) => task.id != id).toList();
+    });
+  }
+
+  void _addTask(String title, String category) {
+    setState(() {
+      _tasks = [
+        RepairTask(
+          id: 'task-${DateTime.now().microsecondsSinceEpoch}',
+          title: title,
+          category: category,
+          createdAt: DateTime.now(),
+        ),
+        ..._tasks,
+      ];
+    });
+  }
+
+  void _showRecommendationSheet(RepairRecommendation rec) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                rec.title,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '${rec.category} • ${rec.difficultyLabel} • ${rec.estimatedMinutes} min',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              ...rec.steps.asMap().entries.map(
+                    (entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${entry.key + 1}. ',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Expanded(child: Text(entry.value)),
+                        ],
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    _addTask(rec.title, rec.category);
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Added to your repair tracker.'),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.add_task),
+                  label: const Text('Track This Repair'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final completedCount = _tasks.where((task) => task.isCompleted).length;
+
+    final screens = [
+      HomeScreen(
+        recommendations: SampleRepairs.recommendations,
+        completedCount: completedCount,
+        totalTasks: _tasks.length,
+        onSelectRecommendation: _showRecommendationSheet,
+      ),
+      GuidesScreen(
+        recommendations: SampleRepairs.recommendations,
+        onSelectRecommendation: _showRecommendationSheet,
+      ),
+      TrackerScreen(
+        tasks: _tasks,
+        onToggleTask: _toggleTask,
+        onDeleteTask: _deleteTask,
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          AppConstants.appName,
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
+      body: screens[_currentIndex],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) {
+          setState(() => _currentIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: 'Guides',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.check_circle_outline),
+            selectedIcon: Icon(Icons.check_circle),
+            label: 'Tracker',
+          ),
+        ],
+      ),
+    );
+  }
+}
