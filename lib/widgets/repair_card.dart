@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme/app_theme.dart';
 import '../models/repair_models.dart';
 
 class RepairCard extends StatelessWidget {
@@ -11,6 +12,21 @@ class RepairCard extends StatelessWidget {
     required this.onTap,
   });
 
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Plumbing':
+        return Icons.plumbing_rounded;
+      case 'Electrical':
+        return Icons.bolt_rounded;
+      case 'Appliances':
+        return Icons.kitchen_rounded;
+      case 'Electronics':
+        return Icons.devices_rounded;
+      default:
+        return Icons.home_repair_service_rounded;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -18,53 +34,113 @@ class RepairCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Chip(
-                    label: Text(recommendation.category),
-                    visualDensity: VisualDensity.compact,
-                    side: BorderSide.none,
-                    backgroundColor: theme.colorScheme.primaryContainer,
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.schedule_outlined,
-                    size: 16,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${recommendation.estimatedMinutes} min',
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                recommendation.title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppTheme.softBlue,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  _categoryIcon(recommendation.category),
+                  color: AppTheme.primaryBlue,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                recommendation.summary,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Difficulty: ${recommendation.difficultyLabel} • ${recommendation.steps.length} steps',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.primary,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.softBlue,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            recommendation.category,
+                            style: const TextStyle(
+                              color: AppTheme.primaryBlueDark,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.schedule_outlined,
+                          size: 14,
+                          color: AppTheme.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${recommendation.estimatedMinutes} min',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppTheme.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      recommendation.title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      recommendation.summary,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppTheme.textSecondary,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Text(
+                          recommendation.difficultyLabel,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppTheme.primaryBlue,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Text(
+                          '  •  ',
+                          style: TextStyle(color: AppTheme.textSecondary),
+                        ),
+                        Text(
+                          '${recommendation.steps.length} steps',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: AppTheme.textSecondary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 13,
+                          color: AppTheme.primaryBlue,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
