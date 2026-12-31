@@ -4,6 +4,7 @@ import '../data/mock/sample_repairs.dart';
 import '../models/repair_models.dart';
 import 'guides/guides_screen.dart';
 import 'home/home_screen.dart';
+import 'profile/profile_screen.dart';
 import 'tracker/tracker_screen.dart';
 
 class MainShell extends StatefulWidget {
@@ -136,6 +137,10 @@ class _MainShellState extends State<MainShell> {
         onToggleTask: _toggleTask,
         onDeleteTask: _deleteTask,
       ),
+      ProfileScreen(
+        completedCount: completedCount,
+        totalTasks: _tasks.length,
+      ),
     ];
 
     return Scaffold(
@@ -183,6 +188,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.check_circle_outline),
             selectedIcon: Icon(Icons.check_circle),
             label: 'Tracker',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),
