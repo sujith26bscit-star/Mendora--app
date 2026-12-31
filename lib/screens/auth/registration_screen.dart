@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../widgets/mendora_logo.dart';
 import '../main_shell.dart';
+import 'login_screen.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -212,12 +213,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   onPressed: () {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute<void>(
-                        builder: (_) => const MainShell(),
+                        builder: (_) => const LoginScreen(),
                       ),
                     );
                   },
                   child: const Text(
-                    'Continue as Guest',
+                    'Already have an account? Sign In',
                     style: TextStyle(
                       color: AppTheme.primaryBlue,
                       fontWeight: FontWeight.w600,
