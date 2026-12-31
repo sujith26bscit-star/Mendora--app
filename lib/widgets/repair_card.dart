@@ -5,11 +5,15 @@ import '../models/repair_models.dart';
 class RepairCard extends StatelessWidget {
   final RepairRecommendation recommendation;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   const RepairCard({
     super.key,
     required this.recommendation,
     required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   IconData _categoryIcon(String category) {
@@ -95,6 +99,25 @@ class RepairCard extends StatelessWidget {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
+                        if (onToggleFavorite != null) ...[
+                          const SizedBox(width: 6),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: onToggleFavorite,
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: Icon(
+                                isFavorite
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                size: 18,
+                                color: isFavorite
+                                    ? const Color(0xFFE53935)
+                                    : AppTheme.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 8),

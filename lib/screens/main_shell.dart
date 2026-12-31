@@ -3,6 +3,7 @@ import '../core/constants/app_constants.dart';
 import '../data/mock/sample_repairs.dart';
 import '../models/repair_models.dart';
 import '../services/repair_service.dart';
+import 'favorites/favorites_screen.dart';
 import 'guides/guides_screen.dart';
 import 'guides/submit_recommendation_screen.dart';
 import 'home/home_screen.dart';
@@ -19,6 +20,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
   late List<RepairTask> _tasks;
+  final Set<String> _favoriteIds = {};
   List<RepairRecommendation> _recommendations = SampleRepairs.recommendations;
   final RepairService _repairService = RepairService();
 
@@ -51,6 +53,16 @@ class _MainShellState extends State<MainShell> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Repair recommendation submitted!')),
     );
+  }
+
+  void _toggleFavorite(String id) {
+    setState(() {
+      if (_favoriteIds.contains(id)) {
+        _favoriteIds.remove(id);
+      } else {
+        _favoriteIds.add(id);
+      }
+    });
   }
 
   void _toggleTask(String id) {
@@ -166,6 +178,13 @@ class _MainShellState extends State<MainShell> {
         onToggleTask: _toggleTask,
         onDeleteTask: _deleteTask,
       ),
+      FavoritesScreen(
+        favorites: _recommendations
+            .where((rec) => _favoriteIds.contains(rec.id))
+            .toList(),
+        onSelectRecommendation: _showRecommendationSheet,
+        onToggleFavorite: _toggleFavorite,
+      ),
       ProfileScreen(
         completedCount: completedCount,
         totalTasks: _tasks.length,
@@ -224,6 +243,11 @@ class _MainShellState extends State<MainShell> {
             icon: Icon(Icons.check_circle_outline),
             selectedIcon: Icon(Icons.check_circle),
             label: 'Tracker',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.favorite_outline),
+            selectedIcon: Icon(Icons.favorite),
+            label: 'Saved',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
